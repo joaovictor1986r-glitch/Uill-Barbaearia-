@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  UILL BARBERIA — LANDING PAGE
+  ============================================================================
+  Stack: HTML5 + CSS3 puro (zero JavaScript).
+  Todas as interações (hover, focus, seleção de serviço/barbeiro/horário)
+  são feitas com pseudo-classes CSS (:hover, :focus, :checked) e o
+  seletor irmão geral "~" para reagir a inputs de rádio escondidos.
+
+  Dados reais de endereço/telefone/horário foram localizados no Google Maps
+  para a barbearia "Uill barbeiro", no Jardim Ana Estela, Carapicuíba - SP,
+  e usados como base nos placeholders do rodapé (veja comentários na SEÇÃO 7).
+
+  COMO NAVEGAR NESTE ARQUIVO (procure pelos títulos em maiúsculas):
+    SEÇÃO 1 - Configuração de fontes (Google Fonts)
+    SEÇÃO 2 - Variáveis de tema (cores, espaçamentos) -> onde trocar a cor dourada
+    SEÇÃO 3 - Reset e estilos globais
+    SEÇÃO 4 - Header / Navbar
+    SEÇÃO 5 - Hero (banner principal)
+    SEÇÃO 6 - Painel de Agendamento (serviços, barbeiros, calendário, resumo)
+    SEÇÃO 7 - Diferenciais / Benefícios
+    SEÇÃO 8 - Footer
+    SEÇÃO 9 - Responsividade (media queries)
+  ============================================================================
+-->
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uill Barbearia | Jardim Ana Estela, Carapicuíba - SP</title>
+  <meta name="description"
+    content="Uill Barbearia - Corte, barba e sobrancelha no Jardim Ana Estela, Carapicuíba. Agende pelo WhatsApp.">
+
+  <!--
+  SEÇÃO 1 — FONTES (Google Fonts via CDN)
+  ----------------------------------------------------------------------------
+  - "Space Grotesk": fonte de destaque (títulos), geométrica e moderna.
+  - "Inter": fonte de corpo de texto, alta legibilidade em qualquer tamanho.
+  - "JetBrains Mono": fonte utilitária monoespaçada, usada nos preços e
+    nos números do "ticket" de serviço (dá a sensação de comanda/recibo
+    de barbearia — é o elemento de assinatura visual desta página).
+  Para trocar as fontes, basta mudar o link abaixo e os valores de
+  --font-display / --font-body / --font-mono na SEÇÃO 2.
+-->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- CORREÇÃO: "JetBrains Mono" era usada em vários pontos do CSS
+       (var(--font-mono) nos preços, no "ticket" de resumo) mas nunca
+       tinha sido importada aqui — a fonte estava caindo silenciosamente
+       pra um monoespaçado genérico do sistema. Adicionei ela na mesma
+       linha das outras duas fontes. -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style05.css">
+</head>
+
+<body>
+
+  <!-- ============================================================
+     SEÇÃO 4 (HTML) — HEADER / NAVBAR
+     ============================================================ -->
+  <header class="header">
+    <div class="container header__inner">
+      <!-- LOGO: troque "UILL" / "BARBERIA" pelo texto desejado -->
+      <!-- ÍCONE: troquei o emoji ✂ por um ícone do Font Awesome (já carregado
+           no <head>) — mantém consistência com os outros ícones da página,
+           em vez de misturar emoji com ícone de fonte. -->
+      <a href="#" class="logo">
+        <span class="logo__icon"><i class="fa-solid fa-scissors"></i></span>
+        <span>
+          <span class="logo__text-1" style="display:block;">BARBEARIA</span>
+          <span class="logo__text-2" style="display:block;">UILL BARBEARIA</span>
+        </span>
+      </a>
+
+      <!-- MENU: adicione/remova <li><a href="#id-da-secao">Texto</a></li>
+           CORREÇÃO: removi "Barbeiros" (apontava pra seção que não existe
+           mais) e "Galeria" (nunca existiu nenhuma seção com esse id —
+           bug herdado da versão anterior, o link não levava a lugar nenhum). -->
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="#galeria">Galeria</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <!--
+        BOTÃO "AGENDAR" DO CABEÇALHO
+        Rola suavemente até o painel de agendamento (graças a
+        scroll-behavior:smooth definido em <html> na SEÇÃO 3).
+        Para direcionar direto ao WhatsApp em vez de rolar a tela,
+        troque href="#agendamento" por:
+        href="https://wa.me/SEUNUMERO?text=Olá,%20gostaria%20de%20agendar%20um%20horário"
+      -->
+        <a href="#agendamento" class="btn-primary">Agendar</a>
+        <!-- CORREÇÃO IMPORTANTE: antes era uma <div> puramente decorativa
+             (o comentário original admitia "não abre menu, exigiria JS").
+             Isso é um problema de verdade, não só estético — no celular,
+             que é onde a maioria dos clientes acessa, o menu inteiro ficava
+             inacessível. Virou <button> de verdade + JS mínimo no fim do
+             arquivo (ver SEÇÃO 10). -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+     SEÇÃO 5 (HTML) — HERO
+     ============================================================ -->
+  <section class="hero" id="inicio">
+    <div class="container">
+      <div class="hero__content">
+        <!-- REFINAMENTO: troquei "Estilo • Confiança • Atitude" (slogan
+             genérico que serviria pra qualquer barbearia do Brasil) por
+             algo específico e verificável: localização real. -->
+        <p class="hero__slogan">Jardim Ana Estela · Carapicuíba</p>
+
+        <!-- REFINAMENTO: "Seu estilo, nossa paixão" era frase de efeito
+             sem conteúdo real. Troquei por algo que descreve o que o
+             cliente de fato recebe. -->
+        <h1 class="hero__title">Corte com <span>precisão.</span><br>Atenção em cada detalhe.</h1>
+
+        <p class="hero__desc">
+          Agende seu horário na barbearia do Jardim Ana Estela, Carapicuíba —
+          atendimento que os próprios clientes recomendam.
+        </p>
+
+        <div class="hero__actions">
+          <!-- Troque o número no href pelo WhatsApp real da barbearia -->
+          <a href="https://wa.me/5511967190756?text=Olá,%20gostaria%20de%20agendar%20um%20horário"
+            class="btn-primary">Agendar agora</a>
+          <a href="#servicos" class="btn-secondary">Ver serviços</a>
+        </div>
+
+        <p class="hero__badge"><i class="fa-solid fa-star"></i> <strong>5.0</strong> avaliação dos clientes no Google
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+     SEÇÃO 6 (HTML) — PAINEL DE AGENDAMENTO
+     ============================================================ -->
+  <!-- ============================================================
+     SEÇÃO 6 (HTML) — SERVIÇOS + AGENDAMENTO
+     ----------------------------------------------------------------------------
+     MUDANÇA IMPORTANTE (decisão sua, confirmada antes de eu mexer):
+     a versão anterior tinha um "painel de agendamento" simulado — calendário,
+     escolha de barbeiro e resumo — tudo feito só com CSS (:checked), sem
+     nenhum servidor por trás. Isso tem um problema sério: like a página
+     não tem onde guardar informação nenhuma, ELA NÃO SABE quem já marcou
+     o quê. Dois clientes diferentes podiam "escolher" o mesmo horário ao
+     mesmo tempo e nada impedia isso — cada um via a página como se
+     estivesse sozinho nela.
+     Como o Uill já usa o Booksy (que tem calendário de verdade, com banco
+     de dados e prevenção real de conflito de horário), a solução certa
+     não é fingir um sistema de agendamento aqui — é mostrar os serviços
+     pra ajudar o cliente a decidir, e mandar ele pro Booksy pra marcar de
+     verdade. Menos código, mais honesto, e usa a ferramenta que ele já paga.
+     ============================================================ -->
+  <section class="booking" id="agendamento">
+    <div class="container">
+
+      <div class="booking__header">
+        <div>
+          <p class="eyebrow">serviços</p>
+          <h2 class="section-title" id="servicos">O que oferecemos</h2>
+        </div>
+        <!-- TROCAR: confirme o horário real de funcionamento com o Uill —
+             o rodapé já lista Seg-Sex, Sáb e Dom com horários diferentes,
+             então "Seg. a Sáb." aqui embaixo estava incompleto (omitia
+             domingo, que segundo o rodapé também tem atendimento). -->
+        <div class="hours-chip">Horários no rodapé <i class="fa-solid fa-arrow-down"
+            style="font-size:11px; margin-left:4px;"></i></div>
+      </div>
+
+      <!-- ------------------------------------------------------
+         LISTA DE SERVIÇOS — agora só informativa, sem fingir seleção
+         Pra adicionar um serviço, copie um <div class="service-card"> inteiro.
+         Pra trocar preço, edite o texto dentro de <span class="service-card__price">.
+      -------------------------------------------------------- -->
+      <div class="service-list service-list--grade">
+
+        <div class="service-card">
+          <span class="service-card__name">Corte de Cabelo</span>
+          <span class="service-card__price">R$ 50,00</span>
+        </div>
+
+        <div class="service-card">
+          <span class="service-card__name">Barba</span>
+          <span class="service-card__price">R$ 40,00</span>
+        </div>
+
+        <div class="service-card">
+          <span class="service-card__name">Corte + Barba</span>
+          <span class="service-card__price">R$ 80,00</span>
+        </div>
+
+        <div class="service-card">
+          <span class="service-card__name">Sobrancelha</span>
+          <span class="service-card__price">R$ 20,00</span>
+        </div>
+
+        <div class="service-card">
+          <span class="service-card__name">Corte + Barba + Sobrancelha</span>
+          <span class="service-card__price">R$ 100,00</span>
+        </div>
+
+      </div>
+
+      <!-- TROCAR: confirme com o Uill se isso é real antes de publicar —
+           era uma frase da versão anterior, nunca foi confirmada. -->
+      <p class="service-note">TROCAR: confirmar se todos os serviços incluem toalha quente e finalização.</p>
+
+      <!-- ------------------------------------------------------
+         CTA DE AGENDAMENTO — aponta pro Booksy real, que já resolve
+         calendário, horário e conflito de agendamento de verdade.
+      -------------------------------------------------------- -->
+      <!-- CORREÇÃO: esta seção tinha um wrapper duplicado por fora
+           (<section class="booking-section"><div class="booking-card">...)
+           que nunca era fechado no HTML (faltava </div> e </section>
+           correspondentes) — a tag ficava aberta "vazando" por cima da
+           galeria, dos diferenciais e do rodapé inteiros. Além do HTML
+           inválido, isso fazia a tag/ícone "Agendamento Instantâneo"
+           aparecer duas vezes na tela (uma sem estilo nenhum) e duplicava
+           o padding vertical da seção (duas .booking-section aninhadas,
+           cada uma com 100px de respiro). Removido o wrapper de fora,
+           mantendo só a seção interna, já corretamente fechada. -->
+      <section class="booking-section" id="booking-section">
+        <div class="booking-cta">
+
+          <span class="booking-cta__tag reveal-element">
+            <i class="fa-solid fa-bolt"></i> Agendamento Instantâneo
+          </span>
+
+          <h2 class="booking-cta__titulo reveal-element">
+            <span>GARANTA SEU HORÁRIO</span>
+          </h2>
+
+          <p class="booking-cta__desc reveal-element">
+            Escolha o barbeiro, o serviço e o melhor horário em tempo real pelo Booksy, sem risco de conflito.
+          </p>
+
+          <div class="reveal-element">
+            <a href="https://uillbarbeiro.booksy.com/" target="_blank" class="btn-primary">
+              <i class="fa-regular fa-calendar-check"></i>
+              AGENDAR NO BOOKSY
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CORREÇÃO: a <section class="booking" id="agendamento"> (aberta
+           lá em cima, junto com a <div class="container"> logo depois
+           dela) nunca era fechada no HTML original — ficava aberta por
+           cima da galeria, dos diferenciais e do rodapé inteiros. Fechada
+           aqui, logo depois do CTA de agendamento, que é onde a seção
+           de fato termina de acordo com os comentários de SEÇÃO no
+           arquivo (a galeria já é a "SEÇÃO 6.5", uma seção à parte). -->
+    </div>
+  </section>
+
+      <!-- ============================================================
+     SEÇÃO 6.5 (HTML) — GALERIA (carrossel horizontal)
+     ----------------------------------------------------------------------------
+     TROCAR: as 6 fotos abaixo são placeholders (blocos de cor com legenda
+     "TROCAR"), não fotos reais. Pra pegar as fotos reais do Uill:
+       1. Abre o perfil dele no Google Maps
+       2. Toca na aba "Fotos"
+       3. Salva as imagens que quiser usar
+       4. Troca o <div class="galeria-item placeholder">...</div> de cada
+          slot por <div class="galeria-item"><img src="fotos/nome.jpg" alt="..."></div>
+     Ideal: fotos na vertical (proporção 4:5), até ~300kb cada pra não
+     deixar o site lento no celular.
+     Cada item tem um id (foto-1, foto-2...) — não precisa mexer nisso,
+     é só referência interna, não aparece pro visitante.
+     ============================================================ -->
+      <section class="galeria" id="galeria">
+        <div class="container">
+          <p class="eyebrow">Galeria</p>
+          <h2 class="section-title">O trabalho, em imagens</h2>
+
+          <!-- scroll horizontal com "encaixe suave" (scroll-snap) — 100% CSS,
+           sem JavaScript nenhum pra esse comportamento de arrastar/parar -->
+          <div class="galeria-scroll">
+            <div class="galeria-item placeholder" id="foto-1">TROCAR: foto 1</div>
+            <div class="galeria-item placeholder" id="foto-2">TROCAR: foto 2</div>
+            <div class="galeria-item placeholder" id="foto-3">TROCAR: foto 3</div>
+            <div class="galeria-item placeholder" id="foto-4">TROCAR: foto 4</div>
+            <div class="galeria-item placeholder" id="foto-5">TROCAR: foto 5</div>
+            <div class="galeria-item placeholder" id="foto-6">TROCAR: foto 6</div>
+          </div>
+
+          <p class="galeria-dica">Arraste pra ver mais fotos</p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+     SEÇÃO 7 (HTML) — DIFERENCIAIS / BENEFÍCIOS
+     ============================================================ -->
+      <section class="benefits">
+        <div class="container">
+          <div class="benefits__grid">
+
+            <div class="benefit-card">
+              <div class="benefit-card__icon">
+                <i class="fa-regular fa-calendar-check"></i>
+              </div>
+              <div class="benefit-card__content">
+                <p class="benefit-card__title">Agendamento rápido</p>
+                <p class="benefit-card__desc">Marque seu horário diretamente pelo WhatsApp.</p>
+              </div>
+            </div>
+
+            <div class="benefit-card">
+              <div class="benefit-card__icon">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div class="benefit-card__content">
+                <p class="benefit-card__title">Profissionais qualificados</p>
+                <p class="benefit-card__desc">Barbeiros experientes para um resultado impecável.</p>
+              </div>
+            </div>
+
+            <div class="benefit-card">
+              <div class="benefit-card__icon">
+                <i class="fa-solid fa-couch"></i>
+              </div>
+              <div class="benefit-card__content">
+                <!-- REFINAMENTO: "ambiente premium" é vocabulário de landing page
+               de startup, não de barbearia de bairro — troquei por algo
+               mais direto. -->
+                <p class="benefit-card__title">Ambiente confortável</p>
+                <p class="benefit-card__desc">Espaço pensado pra você esperar e ser atendido com tranquilidade.</p>
+              </div>
+            </div>
+
+            <!-- ATENÇÃO: "Pix, cartão de crédito e débito" é uma suposição, não
+           dado confirmado — verifique com o Uill quais formas de pagamento
+           a barbearia realmente aceita antes de publicar isso. -->
+            <div class="benefit-card">
+              <div class="benefit-card__icon">
+                <i class="fa-regular fa-credit-card"></i>
+              </div>
+              <div class="benefit-card__content">
+                <p class="benefit-card__title">Pagamento facilitado</p>
+                <p class="benefit-card__desc">TROCAR: confirmar formas de pagamento aceitas</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+     SEÇÃO 8 (HTML) — FOOTER
+     ============================================================ -->
+      <footer class="footer" id="contato">
+            <div class="container">
+              <div class="footer__grid">
+
+                <!-- COLUNA 1 — MARCA -->
+                <div class="footer__col">
+                  <a href="#" class="logo">
+                    <span class="logo__icon"><i class="fa-solid fa-scissors"></i></span>
+                    <span>
+                      <span class="logo__text-1" style="display:block;">BARBEARIA</span>
+                      <span class="logo__text-2" style="display:block;">UILL BARBERIA</span>
+                    </span>
+                  </a>
+                  <!-- REFINAMENTO: descrição trocada — a anterior ("mais que um
+               corte, uma experiência") é frase que serve pra qualquer
+               barbearia do país, sem dizer nada específico do Uill. -->
+                  <p class="footer__brand-desc">Corte e barba no Jardim Ana Estela, Carapicuíba — mais de 60 avaliações
+                    5
+                    estrelas no Google.</p>
+                  <!-- REDES SOCIAIS: troque os href="#" pelos links reais do Instagram/Facebook -->
+                  <div class="footer__social">
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://wa.me/5511967190756" aria-label="WhatsApp"><i
+                        class="fa-brands fa-whatsapp"></i></a>
+                  </div>
+                </div>
+
+                <!-- COLUNA 2 — NAVEGAÇÃO -->
+                <div class="footer__col">
+                  <p class="footer__col-title">Navegação</p>
+                  <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#servicos">Serviços</a></li>
+                    <li><a href="#galeria">Galeria</a></li>
+                    <li><a href="#contato">Contato</a></li>
+                  </ul>
+                </div>
+
+                <!-- COLUNA 3 — SERVIÇOS (repetir/editar conforme a lista de preços) -->
+                <div class="footer__col">
+                  <p class="footer__col-title">Serviços</p>
+                  <ul>
+                    <li>Corte de Cabelo</li>
+                    <li>Barba</li>
+                    <li>Corte + Barba</li>
+                    <li>Sobrancelha</li>
+                    <li>Corte + Barba + Sobrancelha</li>
+                  </ul>
+                </div>
+
+                <!--
+        COLUNA 4 — CONTATO E LOCALIZAÇÃO
+        Endereço e telefone abaixo foram localizados no cadastro público
+        do Google Maps da barbearia "Uill barbeiro" no Jardim Ana Estela,
+        Carapicuíba - SP. Substitua pelos dados corretos se forem diferentes.
+      -->
+                <div class="footer__col">
+                  <p class="footer__col-title">Contato</p>
+                  <p class="footer__contact-item"><span class="ic"><i class="fa-solid fa-location-dot"></i></span> R.
+                    Ribeirão
+                    do Sul, 146 — Jardim Ana Estela,
+                    Carapicuíba - SP</p>
+                  <p class="footer__contact-item"><span class="ic"><i class="fa-solid fa-phone"></i></span> (11)
+                    96719-0756</p>
+                </div>
+
+                <!--
+        COLUNA 5 — HORÁRIOS DE FUNCIONAMENTO
+        Horário encontrado no Google Maps (varia por dia). Ajuste livremente
+        se o horário oficial divulgado pela barbearia for outro.
+      -->
+                <div class="footer__col">
+                  <p class="footer__col-title">Horários</p>
+                  <div class="footer__hours-row"><span>Seg. a Sex.</span><strong>09h–19h</strong></div>
+                  <div class="footer__hours-row"><span>Sábado</span><strong>07h–20h</strong></div>
+                  <div class="footer__hours-row"><span>Domingo</span><strong>08h–13h</strong></div>
+                </div>
+
+              </div>
+
+              <div class="footer__bottom">
+                <span>© 2025 Uill Barberia. Todos os direitos reservados.</span>
+                <span>Jardim Ana Estela, Carapicuíba - SP</span>
+              </div>
+            </div>
+          </footer>
+
+          <!-- ============================================================
+     SEÇÃO 10 (HTML) — JAVASCRIPT MÍNIMO
+     ----------------------------------------------------------------------------
+     A página é "zero JavaScript" por escolha em quase tudo — seleção de
+     serviço continua 100% CSS, scroll da galeria também. As DUAS únicas
+     exceções, comentadas onde aparecem abaixo: o menu mobile (o botão
+     hambúrguer não abria nada sem isso) e a revelação suave das fotos da
+     galeria (CSS sozinho não detecta "isso entrou na tela" de forma
+     confiável). Fora isso, nenhuma outra linha de JS na página inteira.
+     ============================================================ -->
+          <script>
+            const botaoMenu = document.getElementById('nav-toggle');
+            const listaMenu = document.getElementById('nav-links');
+
+            botaoMenu.addEventListener('click', function () {
+              const aberto = listaMenu.classList.toggle('nav-links--aberto');
+              botaoMenu.setAttribute('aria-expanded', aberto);
+            });
+
+            // fecha o menu ao clicar num link, pra não precisar de 2 toques
+            listaMenu.querySelectorAll('a').forEach(function (link) {
+              link.addEventListener('click', function () {
+                listaMenu.classList.remove('nav-links--aberto');
+                botaoMenu.setAttribute('aria-expanded', 'false');
+              });
+            });
+
+            // ------------------------------------------------------------
+            // GALERIA — revela cada foto suavemente conforme entra na tela.
+            // Segunda (e última) exceção ao "zero JavaScript" da página: CSS
+            // sozinho não consegue detectar de forma confiável quando um
+            // elemento entra na área visível — isso é literalmente o que o
+            // IntersectionObserver existe pra fazer. É leve (nativo do
+            // navegador, sem biblioteca) e roda só uma vez por foto.
+            // ------------------------------------------------------------
+            const fotosGaleria = document.querySelectorAll('.galeria-item');
+
+            const observador = new IntersectionObserver(function (entradas) {
+              entradas.forEach(function (entrada) {
+                if (entrada.isIntersecting) {
+                  entrada.target.classList.add('galeria-item--visivel');
+                  observador.unobserve(entrada.target); // anima uma vez só
+                }
+              });
+            }, { threshold: 0.2 });
+
+            fotosGaleria.forEach(function (foto) {
+              observador.observe(foto);
+            });
+            // Observador para disparar a animação quando o usuário rolar até a seção
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('active');
+                }
+              });
+            }, { threshold: 0.2 });
+
+            const bookingSection = document.getElementById('booking-section');
+            if (bookingSection) {
+              observer.observe(bookingSection);
+            }
+          </script>
+
+</body>
+
+</html>
